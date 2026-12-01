@@ -49,6 +49,9 @@ const project = new CdktnProviderProject({
   isDeprecated: false,
   npmTrustedPublishing: true,
   pypiTrustedPublishing: __PYPI_TRUSTED__,
+  // Per-provider Go module split from providersWithGoModuleSplit.json. It
+  // changes the Go import paths, so collect-changes.js treats it as breaking.
+  goModuleSplit: __GO_MODULE_SPLIT__,
 });
 
 project.synth();
