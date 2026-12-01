@@ -1,3 +1,4 @@
 {
+  "aws": { "grouping": "aws-names-data" },
   "awscc": { "grouping": "name-segment" }
 }
