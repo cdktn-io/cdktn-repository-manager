@@ -41,6 +41,7 @@ The infrastructure is divided into **sharded stacks** defined in `sharded-stacks
 - **`provider.json`**: Maps provider names to Terraform registry versions (e.g., `"aws": "hashicorp/aws@~> 6.0"`)
 - **`sharded-stacks.json`**: Defines which providers belong to which stack
 - **`providersWithCustomRunners.json`**: Maps providers requiring custom GitHub runners to their settings, e.g. `{"datadog": {"nodeHeapSizeMb": 24576}, "aws": {}}`. An empty object means "custom runner, default settings". A legacy plain-array form is still accepted.
+- **`providersWithGoModuleSplit.json`**: Maps providers whose Go bindings are split into per-group modules to their `GoModuleSplitOptions`, e.g. `{"awscc": {"grouping": "name-segment"}}` (`grouping` is `name-segment`, `aws-names-data` or `services-directory`). Adding or removing a provider changes its Go import paths, so the next upgrade PR is a major (`feat!`). Don't remove a provider when deprecating it.
 - **`projenrc.template.js`**: Template for `.projenrc.js` files generated in provider repositories
 - **`lib/repository.ts`**: Defines `GithubRepository` and `GithubRepositoryFromExistingRepository` constructs
 - **`lib/secrets.ts`**: Manages GitHub Actions secrets for package publishing
@@ -208,8 +209,9 @@ Located in `.github/lib/`:
   - Replaces `__PROVIDER__` with version from `provider.json`
   - Replaces `__CUSTOM_RUNNER__` with a boolean derived from `providersWithCustomRunners.json` (provider present = true)
   - Replaces `__NODE_HEAP_MB__` with that provider's `nodeHeapSizeMb`, or `undefined` to take the runner-class default
+  - Replaces `__GO_MODULE_SPLIT__` with that provider's entry in `providersWithGoModuleSplit.json`, or `undefined`
 
-- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates
+- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates (including a `goModuleSplit` change)
 - **`create-pr.js`**: Creates pull requests for provider upgrades
 - **`copy-codeowners-file.js`**: Maintains CODEOWNERS files across repos
 
