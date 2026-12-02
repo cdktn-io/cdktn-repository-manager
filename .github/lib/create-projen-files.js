@@ -42,6 +42,11 @@ module.exports = ({ providerName }) => {
   const goModuleSplit = require(
     path.join(mainFolder, "providersWithGoModuleSplit.json"),
   )[providerName];
+  // Providers opted in to struct dedup, mapped to their StructDedupOptions,
+  // e.g. { "datadog": { "mode": "compat" } }.
+  const structDedup = require(
+    path.join(mainFolder, "providersWithStructDedup.json"),
+  )[providerName];
   const template = fs.readFileSync(
     path.join(mainFolder, "projenrc.template.js"),
     "utf-8",
@@ -54,6 +59,10 @@ module.exports = ({ providerName }) => {
     .replace(
       "__GO_MODULE_SPLIT__",
       goModuleSplit ? JSON.stringify(goModuleSplit) : "undefined",
+    )
+    .replace(
+      "__STRUCT_DEDUP__",
+      structDedup ? JSON.stringify(structDedup) : "undefined",
     );
   fs.writeFileSync(
     path.join(process.env.GITHUB_WORKSPACE, "provider", ".projenrc.js"),

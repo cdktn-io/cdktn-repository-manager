@@ -52,6 +52,9 @@ const project = new CdktnProviderProject({
   // Per-provider Go module split from providersWithGoModuleSplit.json. It
   // changes the Go import paths, so collect-changes.js treats it as breaking.
   goModuleSplit: __GO_MODULE_SPLIT__,
+  // Per-provider struct dedup from providersWithStructDedup.json. It changes
+  // the generated API, so collect-changes.js treats it as breaking.
+  structDedup: __STRUCT_DEDUP__,
 });
 
 project.synth();

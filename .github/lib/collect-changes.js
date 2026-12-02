@@ -23,6 +23,12 @@ const goModuleSplit = (input) => {
   return match && match[1] !== "undefined" ? match[1] : null;
 };
 
+// The structDedup value in .projenrc.js; null when absent or undefined.
+const structDedup = (input) => {
+  const match = /^\s*structDedup:\s*(.*?),?\s*$/m.exec(input);
+  return match && match[1] !== "undefined" ? match[1] : null;
+};
+
 const terraformProviderName = (input) =>
   new RegExp(`terraformProvider:\\s("|')(.*)@`).exec(input)[2];
 
@@ -119,10 +125,19 @@ module.exports = async ({ core, exec }) => {
   goModuleSplitChange.breaking =
     goModuleSplitChange.before !== goModuleSplitChange.after;
 
+  // Struct dedup removes and retypes generated classes.
+  const structDedupChange = {
+    before: structDedup(before),
+    after: structDedup(after),
+  };
+  structDedupChange.breaking =
+    structDedupChange.before !== structDedupChange.after;
+
   const hasBreakingChanges = [
     ...results,
     ...providerNameChanged,
     goModuleSplitChange,
+    structDedupChange,
   ].some((res) => res.breaking);
 
   console.log(
@@ -175,6 +190,15 @@ module.exports = async ({ core, exec }) => {
       goModuleSplitChange.after
         ? `Go bindings to per-group modules (\`${goModuleSplitChange.after}\`)`
         : "Go bindings to a single module",
+    );
+  }
+
+  if (structDedupChange.breaking) {
+    prefix = "feat!: update ";
+    commitMessageParts.push(
+      structDedupChange.after
+        ? `struct dedup to \`${structDedupChange.after}\``
+        : "struct dedup to off",
     );
   }
 
