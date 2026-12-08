@@ -112,7 +112,7 @@ jobs:
         run: |
           unset CI
           pnpm add -D @cdktn/provider-project@latest
-          pnpm add -D projen@^0.101.20
+          pnpm add -D projen@^0.104.27
           if [ ! -f .projen/tasks.json ]; then
             mkdir -p .projen
             printf '%s\n' '{"tasks":{"default":{"name":"default","description":"Synthesize project files","steps":[{"execArgs":["node",".projenrc.js"]}]}}}' > .projen/tasks.json
@@ -261,15 +261,17 @@ jobs:
           git checkout -b foo-bar-${{ github.run_number }}
           pnpm add -D @cdktn/provider-project@latest
           # .projenrc.js runs under the PROVIDER REPO's own projen, not the template's.
-          # @cdktn/provider-project >=0.9.0 uses pnpm APIs that only exist in projen
-          # >=0.101.7 (pnpmOptions.workspaceYamlOptions,
-          # PnpmWorkspaceYamlSchemaNodeLinker), while the repos are still pinned to the
-          # projen that last synthed them (^0.99.74) -- so synth dies with
-          # "Cannot read properties of undefined (reading 'HOISTED')".
+          # @cdktn/provider-project uses pnpm APIs (pnpmOptions.workspaceYamlOptions,
+          # PnpmWorkspaceYamlSchemaNodeLinker) and is compiled against the projen minor
+          # it pins, so the repo's projen has to match it -- too old or too new and
+          # synth dies with "Cannot read properties of undefined (reading 'HOISTED')".
+          # Too new is not hypothetical: projen 0.105 removed that enum and broke 32 of
+          # 33 provider repos on 2026-11-30, which is why this is minor-bounded.
+          # Keep in lockstep with the peer range in cdktn-provider-project.
           # pnpm won't resolve this via the peer range either, because the repo's own
           # explicit devDependency wins. Bootstrap it; later synths pin the running
           # version themselves.
-          pnpm add -D projen@^0.101.20
+          pnpm add -D projen@^0.104.27
           # First-synth bootstrap. projen 0.100.0 (PR projen#4766) removed the
           # five-year-old tryLegacySynth() fallback that ran `node .projenrc.js`
           # when no .projen/tasks.json exists, so the bare CLI now dies in a
