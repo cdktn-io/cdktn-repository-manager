@@ -41,6 +41,7 @@ The infrastructure is divided into **sharded stacks** defined in `sharded-stacks
 - **`provider.json`**: Maps provider names to Terraform registry versions (e.g., `"aws": "hashicorp/aws@~> 6.0"`)
 - **`sharded-stacks.json`**: Defines which providers belong to which stack
 - **`providersWithCustomRunners.json`**: Maps providers requiring custom GitHub runners to their settings, e.g. `{"datadog": {"nodeHeapSizeMb": 24576}, "aws": {}}`. An empty object means "custom runner, default settings". A legacy plain-array form is still accepted.
+- **`providersWithStructDedup.json`**: Maps providers opted in to struct dedup to their `StructDedupOptions`, e.g. `{"datadog": {"mode": "compat"}}`. The generated provider repo sets `CDKTN_STRUCT_DEDUP_MODE` on its `fetch` task. Adding or removing a provider changes its generated API, so the next upgrade PR is a major (`feat!`). Only add a provider once `projenrc.template.js`'s `cdktnVersion` floor is a cdktn release that supports the mode (open-constructs/cdk-terrain#621/#622); older versions ignore the variable and the major would ship unchanged bindings.
 - **`projenrc.template.js`**: Template for `.projenrc.js` files generated in provider repositories
 - **`lib/repository.ts`**: Defines `GithubRepository` and `GithubRepositoryFromExistingRepository` constructs
 - **`lib/secrets.ts`**: Manages GitHub Actions secrets for package publishing
@@ -208,8 +209,9 @@ Located in `.github/lib/`:
   - Replaces `__PROVIDER__` with version from `provider.json`
   - Replaces `__CUSTOM_RUNNER__` with a boolean derived from `providersWithCustomRunners.json` (provider present = true)
   - Replaces `__NODE_HEAP_MB__` with that provider's `nodeHeapSizeMb`, or `undefined` to take the runner-class default
+  - Replaces `__STRUCT_DEDUP__` with that provider's entry in `providersWithStructDedup.json`, or `undefined`
 
-- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates
+- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates (including a `structDedup` change)
 - **`create-pr.js`**: Creates pull requests for provider upgrades
 - **`copy-codeowners-file.js`**: Maintains CODEOWNERS files across repos
 
