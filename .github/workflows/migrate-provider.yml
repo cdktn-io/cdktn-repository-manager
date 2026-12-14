@@ -89,9 +89,9 @@ jobs:
       - name: Upgrade to latest @cdktn/provider-project
         run: |
           pnpm add -D @cdktn/provider-project@latest
-          # Must match the projen minor the template is compiled against -- see the
+          # Must be the exact projen the template is compiled against -- see the
           # note in upgrade-repositories.yml.
-          pnpm add -D projen@^0.104.27
+          pnpm add -D projen@0.104.27
 
       - name: Regenerate with projen
         run: |
