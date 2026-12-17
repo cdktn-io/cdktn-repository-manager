@@ -17,6 +17,12 @@ const v = (key, input) => {
   return null;
 };
 
+// The structDedup value in .projenrc.js; null when absent or undefined.
+const structDedup = (input) => {
+  const match = /^\s*structDedup:\s*(.*?),?\s*$/m.exec(input);
+  return match && match[1] !== "undefined" ? match[1] : null;
+};
+
 const terraformProviderName = (input) =>
   new RegExp(`terraformProvider:\\s("|')(.*)@`).exec(input)[2];
 
@@ -104,9 +110,19 @@ module.exports = async ({ core, exec }) => {
     breaking: terraformProviderName(before) !== terraformProviderName(after),
   }));
 
-  const hasBreakingChanges = [...results, ...providerNameChanged].some(
-    (res) => res.breaking,
-  );
+  // Struct dedup removes and retypes generated classes.
+  const structDedupChange = {
+    before: structDedup(before),
+    after: structDedup(after),
+  };
+  structDedupChange.breaking =
+    structDedupChange.before !== structDedupChange.after;
+
+  const hasBreakingChanges = [
+    ...results,
+    ...providerNameChanged,
+    structDedupChange,
+  ].some((res) => res.breaking);
 
   console.log(
     hasBreakingChanges ? "Found breaking changes!" : "No breaking changes.",
@@ -151,6 +167,15 @@ module.exports = async ({ core, exec }) => {
 
     commitMessageParts.push(`${name} to \`${res.after}\``);
   });
+
+  if (structDedupChange.breaking) {
+    prefix = "feat!: update ";
+    commitMessageParts.push(
+      structDedupChange.after
+        ? `struct dedup to \`${structDedupChange.after}\``
+        : "struct dedup to off",
+    );
+  }
 
   if (allChanges.length === 0) {
     commitMessageParts.push("dependencies");

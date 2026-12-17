@@ -35,6 +35,11 @@ module.exports = ({ providerName }) => {
   const usePypiTrustedPublishing =
     providersWithPypiTrustedPublishing.includes("*") ||
     providersWithPypiTrustedPublishing.includes(providerName);
+  // Providers opted in to struct dedup, mapped to their StructDedupOptions,
+  // e.g. { "datadog": { "mode": "compat" } }.
+  const structDedup = require(
+    path.join(mainFolder, "providersWithStructDedup.json"),
+  )[providerName];
   const template = fs.readFileSync(
     path.join(mainFolder, "projenrc.template.js"),
     "utf-8",
@@ -43,7 +48,11 @@ module.exports = ({ providerName }) => {
     .replace("__PROVIDER__", providerVersion)
     .replace("__CUSTOM_RUNNER__", useCustomGithubRunner)
     .replace("__NODE_HEAP_MB__", nodeHeapSizeMb ?? "undefined")
-    .replace("__PYPI_TRUSTED__", usePypiTrustedPublishing);
+    .replace("__PYPI_TRUSTED__", usePypiTrustedPublishing)
+    .replace(
+      "__STRUCT_DEDUP__",
+      structDedup ? JSON.stringify(structDedup) : "undefined",
+    );
   fs.writeFileSync(
     path.join(process.env.GITHUB_WORKSPACE, "provider", ".projenrc.js"),
     projenrc,

@@ -49,6 +49,9 @@ const project = new CdktnProviderProject({
   isDeprecated: false,
   npmTrustedPublishing: true,
   pypiTrustedPublishing: __PYPI_TRUSTED__,
+  // Per-provider struct dedup from providersWithStructDedup.json. It changes
+  // the generated API, so collect-changes.js treats it as breaking.
+  structDedup: __STRUCT_DEDUP__,
 });
 
 project.synth();
