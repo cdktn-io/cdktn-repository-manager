@@ -1,0 +1,6 @@
+{
+  "aws": { "grouping": "aws-names-data" },
+  "awscc": { "grouping": "name-segment" },
+  "google": { "grouping": "services-directory" },
+  "googlebeta": { "grouping": "services-directory" }
+}
