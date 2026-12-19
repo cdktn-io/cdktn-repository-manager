@@ -12,7 +12,7 @@ const project = new CdktnProviderProject({
   // every provider should use unless it has demonstrably OOMed on the default.
   nodeHeapSizeMb: __NODE_HEAP_MB__,
   terraformProvider: "__PROVIDER__",
-  cdktnVersion: "^0.25.0",
+  cdktnVersion: "^0.25.3",
   // cdktn 0.24's constructs peer range verbatim -- NOT caret-style. cdk-terrain
   // disallows constructs 10.8 until support lands (open-constructs/cdk-terrain#363),
   // and a caret here would defeat that upper bound. upgrade-cdktf.yml blindly
