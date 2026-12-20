@@ -44,9 +44,18 @@ module.exports = ({ providerName }) => {
   )[providerName];
   // Providers opted in to struct dedup, mapped to their StructDedupOptions,
   // e.g. { "datadog": { "mode": "compat" } }.
-  const structDedup = require(
+  const structDedupConfig = require(
     path.join(mainFolder, "providersWithStructDedup.json"),
-  )[providerName];
+  );
+  const unknown = Object.keys(structDedupConfig).filter(
+    (name) => !(name in provider),
+  );
+  if (unknown.length > 0) {
+    throw new Error(
+      `providersWithStructDedup.json names providers not in provider.json: ${unknown.join(", ")}`,
+    );
+  }
+  const structDedup = structDedupConfig[providerName];
   const template = fs.readFileSync(
     path.join(mainFolder, "projenrc.template.js"),
     "utf-8",

@@ -29,6 +29,9 @@ const structDedup = (input) => {
   return match && match[1] !== "undefined" ? match[1] : null;
 };
 
+const structDedupMode = (value) =>
+  /"mode":\s*"(\w+)"/.exec(value)?.[1] ?? value;
+
 const terraformProviderName = (input) =>
   new RegExp(`terraformProvider:\\s("|')(.*)@`).exec(input)[2];
 
@@ -197,7 +200,7 @@ module.exports = async ({ core, exec }) => {
     prefix = "feat!: update ";
     commitMessageParts.push(
       structDedupChange.after
-        ? `struct dedup to \`${structDedupChange.after}\``
+        ? `struct dedup to \`${structDedupMode(structDedupChange.after)}\``
         : "struct dedup to off",
     );
   }
