@@ -45,7 +45,7 @@ const project = new CdktnProviderProject({
   workflowNodeVersion: "24.18.0",
   typescriptVersion: "~5.9.0", // JSII and TS should always use the same major/minor version range
   jsiiVersion: "~5.9.0", // JSII and TS should always use the same major/minor version range
-  devDeps: ["@cdktn/provider-project@^0.9.0"],
+  devDeps: ["@cdktn/provider-project@^0.9.32"],
   isDeprecated: false,
   npmTrustedPublishing: true,
   pypiTrustedPublishing: __PYPI_TRUSTED__,
