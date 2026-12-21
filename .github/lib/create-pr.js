@@ -16,17 +16,38 @@ module.exports = async ({
   const repo = fullRepoName || `cdktn-provider-${providerName}`;
   const owner = "cdktn-io";
 
-  const { data } = await github.rest.pulls.create({
-    owner,
-    repo,
-    head: branchName,
-    base: "main",
-    title: prTitle || "chore(deps): upgrade provider project",
-    maintainer_can_modify: true,
-    body: `Triggered by ${url}`,
-  });
-
-  console.log(`Created a PR: ${data.html_url}`);
+  let data;
+  try {
+    ({ data } = await github.rest.pulls.create({
+      owner,
+      repo,
+      head: branchName,
+      base: "main",
+      title: prTitle || "chore(deps): upgrade provider project",
+      maintainer_can_modify: true,
+      body: `Triggered by ${url}`,
+    }));
+    console.log(`Created a PR: ${data.html_url}`);
+  } catch (err) {
+    // A retried create whose first attempt went through gets this 422;
+    // carry on with that PR so it still gets labelled.
+    if (
+      err.status !== 422 ||
+      !/A pull request already exists/.test(err.message)
+    ) {
+      throw err;
+    }
+    const { data: open } = await github.rest.pulls.list({
+      owner,
+      repo,
+      head: `${owner}:${branchName}`,
+      base: "main",
+      state: "open",
+    });
+    if (open.length !== 1) throw err;
+    data = open[0];
+    console.log(`Using the existing PR: ${data.html_url}`);
+  }
 
   await github.rest.issues.addLabels({
     owner,
