@@ -213,7 +213,7 @@ Located in `.github/lib/`:
   - Replaces `__GO_MODULE_SPLIT__` with that provider's entry in `providersWithGoModuleSplit.json`, or `undefined`
   - Replaces `__STRUCT_DEDUP__` with that provider's entry in `providersWithStructDedup.json`, or `undefined`
 
-- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates (including a `goModuleSplit` or `structDedup` change)
+- **`collect-changes.js`**: Detects breaking vs non-breaking changes in provider updates (including a `goModuleSplit` or `structDedup` change). A `jsiiVersion` bump is never breaking, even across a jsii major: the compiler doesn't change the generated API, and a breaking flag would force a major release (and a new Go `/vN` path) on every provider
 - **`create-pr.js`**: Creates pull requests for provider upgrades
 - **`copy-codeowners-file.js`**: Maintains CODEOWNERS files across repos
 

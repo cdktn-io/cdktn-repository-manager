@@ -28,7 +28,10 @@ jobs:
           app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           owner: cdktn-io
-          repositories: ${{ env.GIT_REPO }}
+          # Bare repo name: with `owner` set, the action prefixes it, so a full
+          # name here asks for cdktn-io/cdktn-io/<repo> and 404s. The review is
+          # posted on this (base) repo, not the PR's head repo.
+          repositories: ${{ github.event.repository.name }}
 
       - name: Get GitHub App User ID
         id: get-user-id
