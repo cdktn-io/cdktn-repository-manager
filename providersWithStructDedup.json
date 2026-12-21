@@ -1,1 +1,7 @@
-{}
+{
+  "aws": { "mode": "compat" },
+  "awscc": { "mode": "compat" },
+  "datadog": { "mode": "compat" },
+  "google": { "mode": "compat" },
+  "googlebeta": { "mode": "compat" }
+}
