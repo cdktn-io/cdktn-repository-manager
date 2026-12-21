@@ -102,6 +102,7 @@ Your `gh` CLI token needs these scopes for Terraform to create repos:
 - [x] Slack Incoming Webhook URL (from your Slack workspace)
 - [x] ~~GitHub PAT with `repo`, `workflow`, `admin:org` scopes~~
 - [x] GitHub App (gh-app-id & gh-app-private-key)
+- [ ] GitHub App Client ID (gh-app-client-id), for projen >= 0.105
 - [x] npm access token (from npmjs.com)
 - [x] PyPI API token (from pypi.org)
 
@@ -136,13 +137,14 @@ tf-cloud-token              = "Ajsb12h.atlasv1.Klkm0klr5...."
 
 # GitHub app credentials
 gh-app-id          = "..."
+gh-app-client-id   = "Iv..."  // the same App's Client ID (App settings page); PROJEN_APP_CLIENT_ID
 gh-app-private-key = <<-PEM
 ...
 PEM
 
 ```
 
-**Total: 10 Terraform variables required.**
+**Total: 11 Terraform variables required.**
 
 ---
 

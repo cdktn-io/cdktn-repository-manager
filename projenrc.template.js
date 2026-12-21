@@ -28,7 +28,9 @@ const project = new CdktnProviderProject({
   // Policy: oldest MAINTAINED LTS line (the same rule that produced the previous
   // 20.16.0 floor while Node 20 was in maintenance). Per nodejs/Release:
   //   v20 EOL 2026-04-30 (dead)  v22 maintenance until 2027-04-30  v24 active LTS
-  // so 22.11.0 today. Also matches @cdktn/provider-project's own engines.
+  // so 22.11.0 today. Deliberately lower than @cdktn/provider-project's own
+  // engines (>= 22.13.0, projen 0.105's floor): that one binds only where projen
+  // runs (synth and CI, on workflowNodeVersion below), never consumers.
   //
   // Verified empirically on Node 22.22.3 against @cdktn/provider-null: cdktn App +
   // NullProvider + Resource synthesizes correctly, so a 24 floor was simply untrue.
