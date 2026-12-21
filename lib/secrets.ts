@@ -145,6 +145,7 @@ export class PublishingSecretSet extends Construct {
   public readonly ghSecret: SecretFromVariable;
   public readonly npmSecret: SecretFromVariable;
   public readonly ghAppId: SecretFromVariable;
+  public readonly ghAppClientId: SecretFromVariable;
   public readonly ghAppPrivateKey: SecretFromVariable;
 
   constructor(scope: Construct, name: string) {
@@ -177,6 +178,11 @@ export class PublishingSecretSet extends Construct {
     this.secrets = [
       "gh-token", // TODO: Remove PAT
       "gh-app-id",
+      // The same App's Client ID (an `Iv...` string, shown on the App's settings
+      // page). projen >= 0.105 passes `secrets.PROJEN_APP_CLIENT_ID ||
+      // secrets.PROJEN_APP_ID` to actions/create-github-app-token and warns
+      // "GitHub App ID is deprecated" on every App-token job until it is set.
+      "gh-app-client-id",
       "gh-app-private-key",
       "npm-token",
       "twine-username",
@@ -211,6 +217,10 @@ export class PublishingSecretSet extends Construct {
     if (!ghAppId) throw new Error("gh-app-id secret not found");
     ghAppId.addAlias("PROJEN_APP_ID")
 
+    const ghAppClientId = this.secrets.find((s) => s.name === "gh-app-client-id")
+    if (!ghAppClientId) throw new Error("gh-app-client-id secret not found");
+    ghAppClientId.addAlias("PROJEN_APP_CLIENT_ID")
+
     const ghAppPrivateKey = this.secrets.find((s) => s.name === "gh-app-private-key")
     if (!ghAppPrivateKey) throw new Error("gh-app-private-key secret not found");
     ghAppPrivateKey.addAlias("PROJEN_APP_PRIVATE_KEY")
@@ -218,6 +228,7 @@ export class PublishingSecretSet extends Construct {
     this.ghSecret = ghSecret;
     this.npmSecret = npmSecret;
     this.ghAppId = ghAppId;
+    this.ghAppClientId = ghAppClientId;
     this.ghAppPrivateKey = ghAppPrivateKey;
   }
 

@@ -128,6 +128,7 @@ class CdkTerrainProviderStack extends TerraformStack {
         slackWebhook,
         secrets.npmSecret,
         secrets.ghAppId,
+        secrets.ghAppClientId,
         secrets.ghAppPrivateKey,
         githubProvider,
         githubTeam,
@@ -188,6 +189,7 @@ class CdkTerrainProviderStack extends TerraformStack {
     slackWebhook: TerraformVariable,
     npmSecret: SecretFromVariable,
     ghAppIdSecret: SecretFromVariable,
+    ghAppClientIdSecret: SecretFromVariable,
     ghAppPrivateKeySecret: SecretFromVariable,
     githubProvider: GithubProvider,
     githubTeam: DataGithubTeam,
@@ -207,6 +209,7 @@ class CdkTerrainProviderStack extends TerraformStack {
 
     npmSecret.for(templateRepository.resource, githubProvider);
     ghAppIdSecret.for(templateRepository.resource, githubProvider);
+    ghAppClientIdSecret.for(templateRepository.resource, githubProvider);
     ghAppPrivateKeySecret.for(templateRepository.resource, githubProvider);
 
     new TerraformOutput(this, "templateRepoUrl", {

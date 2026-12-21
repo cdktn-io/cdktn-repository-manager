@@ -112,7 +112,7 @@ jobs:
         run: |
           unset CI
           pnpm add -D @cdktn/provider-project@latest
-          pnpm add -D projen@0.104.31
+          pnpm add -D projen@0.105.40
           if [ ! -f .projen/tasks.json ]; then
             mkdir -p .projen
             printf '%s\n' '{"tasks":{"default":{"name":"default","description":"Synthesize project files","steps":[{"execArgs":["node",".projenrc.js"]}]}}}' > .projen/tasks.json
@@ -232,7 +232,7 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           # Package managers *error* on an engines mismatch, so this must satisfy BOTH:
-          #   - @cdktn/provider-project, engines node>=22.11.0
+          #   - @cdktn/provider-project, engines node>=22.13.0 (projen 0.105's floor)
           #   - the provider repo itself, engines node>=22.11.0 from the template's
           #     minNodeVersion -- the install below runs inside it
           # This is tooling, so it tracks projenrc.template.js's workflowNodeVersion
@@ -261,19 +261,21 @@ jobs:
           git checkout -b foo-bar-${{ github.run_number }}
           pnpm add -D @cdktn/provider-project@latest
           # .projenrc.js runs under the PROVIDER REPO's own projen, not the template's.
-          # @cdktn/provider-project uses pnpm APIs (pnpmOptions.workspaceYamlOptions,
-          # PnpmWorkspaceYamlSchemaNodeLinker) and is compiled against the projen minor
-          # it pins, so the repo's projen has to match it -- too old or too new and
-          # synth dies with "Cannot read properties of undefined (reading 'HOISTED')".
-          # Too new is not hypothetical: projen 0.105 removed that enum and broke 32 of
-          # 33 provider repos on 2026-11-30. A patch can break it too: 0.104.29 moved the
-          # self-mutation job out of build.yml into self-mutation.yml, and the template
-          # asserts on whichever layout it was built for. So this is
-          # the exact version cdktn-provider-project is compiled against; bump both together.
+          # @cdktn/provider-project uses projen APIs that move between minors (e.g.
+          # pnpmOptions.workspaceYamlOptions) and is compiled against the exact projen
+          # it pins, so the repo's projen has to match it. A mismatch is not
+          # hypothetical: projen 0.105 removed the PnpmWorkspaceYamlSchemaNodeLinker
+          # enum that pre-0.105 templates read, and synth died with "Cannot read
+          # properties of undefined (reading 'HOISTED')" in 32 of 33 provider repos on
+          # 2026-11-30. A patch can break it too: 0.104.29 moved the self-mutation job
+          # out of build.yml into self-mutation.yml, and the template asserts on
+          # whichever layout it was built for. So this is the exact version
+          # cdktn-provider-project is compiled against (its projen peer range is
+          # >=0.105.40 <0.105.41 as of 0.105 support); bump both together.
           # pnpm won't resolve this via the peer range either, because the repo's own
           # explicit devDependency wins. Bootstrap it; later synths pin the running
           # version themselves.
-          pnpm add -D projen@0.104.31
+          pnpm add -D projen@0.105.40
           # First-synth bootstrap. projen 0.100.0 (PR projen#4766) removed the
           # five-year-old tryLegacySynth() fallback that ran `node .projenrc.js`
           # when no .projen/tasks.json exists, so the bare CLI now dies in a
