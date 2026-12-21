@@ -91,7 +91,7 @@ jobs:
           pnpm add -D @cdktn/provider-project@latest
           # Must be the exact projen the template is compiled against -- see the
           # note in upgrade-repositories.yml.
-          pnpm add -D projen@0.104.27
+          pnpm add -D projen@0.104.31
 
       - name: Regenerate with projen
         run: |
