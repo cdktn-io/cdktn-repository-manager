@@ -48,7 +48,7 @@ module.exports = ({ providerName }) => {
     path.join(mainFolder, "providersWithStructDedup.json"),
   );
   const unknown = Object.keys(structDedupConfig).filter(
-    (name) => !(name in provider),
+    (name) => !Object.hasOwn(provider, name),
   );
   if (unknown.length > 0) {
     throw new Error(
