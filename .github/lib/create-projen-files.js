@@ -35,6 +35,13 @@ module.exports = ({ providerName }) => {
   const usePypiTrustedPublishing =
     providersWithPypiTrustedPublishing.includes("*") ||
     providersWithPypiTrustedPublishing.includes(providerName);
+  // Providers whose Go bindings are split into per-group modules, mapped to
+  // their GoModuleSplitOptions, e.g. { "awscc": { "grouping": "name-segment" } }.
+  // grouping takes GoModuleGrouping's values: "name-segment", "aws-names-data",
+  // "services-directory".
+  const goModuleSplit = require(
+    path.join(mainFolder, "providersWithGoModuleSplit.json"),
+  )[providerName];
   const template = fs.readFileSync(
     path.join(mainFolder, "projenrc.template.js"),
     "utf-8",
@@ -43,7 +50,11 @@ module.exports = ({ providerName }) => {
     .replace("__PROVIDER__", providerVersion)
     .replace("__CUSTOM_RUNNER__", useCustomGithubRunner)
     .replace("__NODE_HEAP_MB__", nodeHeapSizeMb ?? "undefined")
-    .replace("__PYPI_TRUSTED__", usePypiTrustedPublishing);
+    .replace("__PYPI_TRUSTED__", usePypiTrustedPublishing)
+    .replace(
+      "__GO_MODULE_SPLIT__",
+      goModuleSplit ? JSON.stringify(goModuleSplit) : "undefined",
+    );
   fs.writeFileSync(
     path.join(process.env.GITHUB_WORKSPACE, "provider", ".projenrc.js"),
     projenrc,

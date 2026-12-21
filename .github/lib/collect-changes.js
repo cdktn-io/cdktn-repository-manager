@@ -17,6 +17,12 @@ const v = (key, input) => {
   return null;
 };
 
+// The goModuleSplit value in .projenrc.js; null when absent or undefined.
+const goModuleSplit = (input) => {
+  const match = /^\s*goModuleSplit:\s*(.*?),?\s*$/m.exec(input);
+  return match && match[1] !== "undefined" ? match[1] : null;
+};
+
 const terraformProviderName = (input) =>
   new RegExp(`terraformProvider:\\s("|')(.*)@`).exec(input)[2];
 
@@ -104,9 +110,20 @@ module.exports = async ({ core, exec }) => {
     breaking: terraformProviderName(before) !== terraformProviderName(after),
   }));
 
-  const hasBreakingChanges = [...results, ...providerNameChanged].some(
-    (res) => res.breaking,
-  );
+  // Turning the Go module split on or off changes every resource's Go import
+  // path.
+  const goModuleSplitChange = {
+    before: goModuleSplit(before),
+    after: goModuleSplit(after),
+  };
+  goModuleSplitChange.breaking =
+    goModuleSplitChange.before !== goModuleSplitChange.after;
+
+  const hasBreakingChanges = [
+    ...results,
+    ...providerNameChanged,
+    goModuleSplitChange,
+  ].some((res) => res.breaking);
 
   console.log(
     hasBreakingChanges ? "Found breaking changes!" : "No breaking changes.",
@@ -151,6 +168,15 @@ module.exports = async ({ core, exec }) => {
 
     commitMessageParts.push(`${name} to \`${res.after}\``);
   });
+
+  if (goModuleSplitChange.breaking) {
+    prefix = "feat!: update ";
+    commitMessageParts.push(
+      goModuleSplitChange.after
+        ? `Go bindings to per-group modules (\`${goModuleSplitChange.after}\`)`
+        : "Go bindings to a single module",
+    );
+  }
 
   if (allChanges.length === 0) {
     commitMessageParts.push("dependencies");
