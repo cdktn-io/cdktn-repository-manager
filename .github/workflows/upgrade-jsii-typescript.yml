@@ -70,7 +70,10 @@ jobs:
         run: |-
           echo "value=$NEW_JSII_VERSION" >> $GITHUB_OUTPUT
           echo "short=$NEW_JSII_VERSION_SHORT" >> $GITHUB_OUTPUT
-          [[ "$NEW_JSII_VERSION_MAJOR" > "$CURRENT_JSII_VERSION_MAJOR" || ("$NEW_JSII_VERSION_MAJOR" == "$CURRENT_JSII_VERSION_MAJOR" && "$NEW_JSII_VERSION_MINOR" > "$CURRENT_JSII_VERSION_MINOR") ]] && IS_NEWER=true
+          # Arithmetic, not [[ a > b ]], which compares text and puts 10 before 9.
+          if (( NEW_JSII_VERSION_MAJOR > CURRENT_JSII_VERSION_MAJOR || (NEW_JSII_VERSION_MAJOR == CURRENT_JSII_VERSION_MAJOR && NEW_JSII_VERSION_MINOR > CURRENT_JSII_VERSION_MINOR) )); then
+            IS_NEWER=true
+          fi
           echo "is_newer=$IS_NEWER" >> $GITHUB_OUTPUT
       # collect-changes.js never marks a jsii bump as breaking, so a jsii major
       # reaches every provider as a plain chore. That holds only while the
