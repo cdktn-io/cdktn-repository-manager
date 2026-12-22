@@ -103,7 +103,10 @@ jobs:
           cd cdktf.out/stacks/${{ matrix.stack }}
           rm -rf .terraform
           terraform init
-          terraform plan -no-color | tee ../../../plan_stdout_${{ matrix.stack }}.txt; echo $?
+          # Read-only: this plan is never saved or applied, and `plan` doesn't write
+          # state, so it needs no state lock. Taking one failed other PRs' plans of
+          # the same stack, and deploys of main, whenever they overlapped.
+          terraform plan -no-color -lock=false | tee ../../../plan_stdout_${{ matrix.stack }}.txt; echo $?
           set +o pipefail
         continue-on-error: true
       - name: Save results into a variable
