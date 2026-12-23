@@ -43,8 +43,8 @@ const project = new CdktnProviderProject({
   // the end-to-end provider-repo test (cdktn-provider-project#20), pinned to
   // minNodeVersion.
   workflowNodeVersion: "24.18.0",
-  typescriptVersion: "~5.9.0", // JSII and TS should always use the same major/minor version range
-  jsiiVersion: "~5.9.0", // JSII and TS should always use the same major/minor version range
+  typescriptVersion: "~6.0.0", // JSII and TS should always use the same major/minor version range
+  jsiiVersion: "~6.0.0", // JSII and TS should always use the same major/minor version range
   devDeps: ["@cdktn/provider-project@^0.9.32"],
   isDeprecated: false,
   npmTrustedPublishing: true,
