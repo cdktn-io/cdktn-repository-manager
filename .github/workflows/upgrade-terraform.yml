@@ -17,6 +17,9 @@ jobs:
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: "24"
+          # setup-node turns pnpm caching on from package.json's packageManager,
+          # which needs pnpm on PATH. This job only runs node and npm pkg.
+          package-manager-cache: false
       - name: Get current Terraform version
         id: current_version
         run: |-
@@ -79,14 +82,11 @@ jobs:
           title: "chore: upgrade Terraform to ${{ steps.latest_version.outputs.value }}"
           body: |-
             This PR initiates the upgrade of the version of Terraform used by this project's `diff` and `deploy` workflows to `${{ steps.latest_version.outputs.value }}`.
-            Unfortunately, not everything can be automated, and the following steps need to be completed manually:
-             
-            - Set the _Terraform Version_ to `~>${{ steps.latest_version.outputs.value }} latest` in the TFC web UI in the following workspaces:
-              - [ ] [custom-constructs](https://app.terraform.io/app/cdktf-team/workspaces/custom-constructs/settings/general)
-              - [ ] [prebuilt-providers](https://app.terraform.io/app/cdktf-team/workspaces/prebuilt-providers/settings/general)
-              - [ ] [prebuilt-providers-official-new](https://app.terraform.io/app/cdktf-team/workspaces/prebuilt-providers-official-new/settings/general)
-              - [ ] [prebuilt-providers-partners](https://app.terraform.io/app/cdktf-team/workspaces/prebuilt-providers-partners/settings/general)
-            - Rerun the checks and carefully inspect the diff output before merging this PR.
+            It is opened as a draft because a minor upgrade is one-way: the first deploy after merge writes every stack's S3 state with the new Terraform, and older Terraform versions may refuse to read it.
+
+            - [ ] Check the Terraform release notes for breaking changes between the current and new minor.
+            - [ ] Inspect the `diff` output of every stack and confirm it plans no unexpected changes.
+            - [ ] Mark the PR ready for review, then approve and merge it.
           labels: automated,dependencies
           token: ${{ steps.app-token.outputs.token }}
           author: ${{ steps.app-token.outputs.app-slug }}[bot] <${{ steps.get-user-id.outputs.user-id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com>
