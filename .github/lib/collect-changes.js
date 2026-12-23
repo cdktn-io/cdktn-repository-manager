@@ -45,7 +45,15 @@ const parse = (version) => {
   };
 };
 
+// Keys whose version bumps never break consumers. The jsii compiler only
+// builds the package: a jsii 5.9 -> 6.0 build of cdktn-provider-random gave
+// identical assembly types and identical emitted JS and .d.ts, so treating a
+// jsii major as breaking would force a major release of every provider (and
+// a new Go /vN import path) for no API change.
+const neverBreaking = new Set(["jsiiVersion"]);
+
 const isBreaking = (key, before, after) => {
+  if (neverBreaking.has(key)) return false;
   const bef = parse(v(key, before));
   const aft = parse(v(key, after));
   const majorIncreased = aft.major > bef.major;
